@@ -4,14 +4,20 @@ NAME=ghidra
 BUILD ?=$(shell cat LATEST)
 LATEST ?=$(shell cat LATEST)
 
+# Optional overrides, e.g.: make build GHIDRA_VERSION=12.3 GHIDRA_DATE=20270101 GHIDRA_SHA=<sha256>
+# When unset, the defaults in the Dockerfile are used.
+BUILD_ARGS = $(if $(GHIDRA_VERSION),--build-arg GHIDRA_VERSION=$(GHIDRA_VERSION)) \
+             $(if $(GHIDRA_DATE),--build-arg GHIDRA_DATE=$(GHIDRA_DATE)) \
+             $(if $(GHIDRA_SHA),--build-arg GHIDRA_SHA=$(GHIDRA_SHA))
+
 
 all: build size test
 
 build: ## Build docker image
-	docker build -t $(ORG)/$(NAME):$(BUILD) $(BUILD)
+	docker build $(BUILD_ARGS) -t $(ORG)/$(NAME):$(BUILD) $(BUILD)
 
 build-alpine: ## Build alpine based docker image
-	docker build -t $(ORG)/$(NAME):$(BUILD)-alpine alpine
+	docker build $(BUILD_ARGS) -t $(ORG)/$(NAME):$(BUILD)-alpine alpine
 
 build-beta: ## Build beta based docker image
 	docker build -t $(ORG)/$(NAME):beta -f Dockerfile.beta .
