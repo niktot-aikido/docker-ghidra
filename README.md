@@ -39,14 +39,10 @@ blacktop/ghidra          9.0                 1.18GB
 
 ### Client
 
-#### On macOS
+The client talks to your local X server through the X11 unix socket (Linux host).
 
-1. Install XQuartz `brew install xquartz`
-2. Install socat `brew install socat`
-3. `open -a XQuartz` and make sure you **"Allow connections from network clients"** (in XQuartz > Preferences... > Security)
-4. Now add the IP using Xhost with: `xhost + 127.0.0.1` or `xhost + $(ipconfig getifaddr en0)`
-5. Start socat `socat TCP-LISTEN:6000,reuseaddr,fork UNIX-CLIENT:\"$DISPLAY\"`
-6. Start up Ghidra
+1. Allow local containers to use your X server: `xhost +local:`
+2. Start up Ghidra
 
 ```bash
 $ docker run --init -it --rm \
@@ -54,11 +50,16 @@ $ docker run --init -it --rm \
              --cpus 2 \
              --memory 4g \
              -e MAXMEM=4G \
-             -e DISPLAY=host.docker.internal:0 \
+             -e DISPLAY=$DISPLAY \
+             -v /tmp/.X11-unix:/tmp/.X11-unix \
              -v /path/to/samples:/samples \
              -v /path/to/projects:/root \
              blacktop/ghidra
 ```
+
+3. When done, revoke access: `xhost -local:`
+
+> **NOTE:** `xhost +local:` lets any local user connect to your X server. Revoke it when finished.
 
 ### Server
 
@@ -150,29 +151,6 @@ user (`--user`), `chown` the keystore to that user and keep its mode at `0400`.
 ## Issues
 
 Find a bug? Want more features? Find something missing in the documentation? Let me know! Please don't hesitate to [file an issue](https://github.com/blacktop/docker-ghidra/issues/new)
-
-### Black Background Issue
-
-If the Ghidra opens in XQuartz with a black background, try closing XQuartz, executing `defaults write org.xquartz.X11 enable_render_extension 0` in terminal. See [issue #31](https://github.com/XQuartz/XQuartz/issues/31) on XQuartz GitHub repo for more information.
-
-### Running on Ubuntu host
-
-An example on how to run ghidra on Ubuntu *(18.04)* host
-
-```bash
-docker run --init -it --rm \
-            --name ghidra \
-            --cpus 2 \
-            --memory 4g \
-            -e MAXMEM=4G \
-            -e DISPLAY=$DISPLAY \
-            -h $HOSTNAME \
-            -v /tmp/.X11-unix:/tmp/.X11-unix \
-            -v /tmp/samples:/samples \
-            -v /tmp/root:/root \
-            -v $HOME/.Xauthority:/root/.Xauthority \
-            blacktop/ghidra
-```
 
 ## Credits
 

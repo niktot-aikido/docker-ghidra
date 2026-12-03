@@ -25,7 +25,7 @@ RUN gradle buildNatives
 ##########################################################################################
 FROM eclipse-temurin:21
 
-RUN apt-get update && apt-get install -y fontconfig libxrender1 libxtst6 libxi6 --no-install-recommends \
+RUN apt-get update && apt-get install -y fontconfig libxrender1 libxtst6 libxi6 libxext6 libx11-6 libxrandr2 fonts-dejavu-core --no-install-recommends \
     && echo "===> Clean up unnecessary files..." \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives /tmp/* /var/tmp/*

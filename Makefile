@@ -52,7 +52,8 @@ run: stop-client ## Run ghidra client
              --cpus="2" \
              --memory="4g" \
              -e MAXMEM=4G \
-             -e DISPLAY=host.docker.internal:0 \
+             -e DISPLAY=$$DISPLAY \
+             -v /tmp/.X11-unix:/tmp/.X11-unix \
 			 --link $(NAME)-server \
 			 -v `pwd`:/samples \
              $(ORG)/$(NAME):$(BUILD)
@@ -68,14 +69,9 @@ server: stop-server ## Run ghidra server
 			 -e GHIDRA_USERS="root blackop" \
              $(ORG)/$(NAME):$(BUILD) server
 
-.PHONY: socat
-socat: ## Start socat
-	open -a XQuartz
-	socat TCP-LISTEN:6000,reuseaddr,fork UNIX-CLIENT:\"$$DISPLAY\"
-
 .PHONY: ssh
 ssh: ## SSH into docker image
-	@docker run --init -it --rm --entrypoint=bash -e DISPLAY=$(ipconfig getifaddr en0):0 $(ORG)/$(NAME):$(BUILD)
+	@docker run --init -it --rm --entrypoint=bash -e DISPLAY=$$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix $(ORG)/$(NAME):$(BUILD)
 
 .PHONY: stop-client
 stop-client: ## Kill running client container

@@ -25,7 +25,7 @@ RUN gradle buildNatives
 ##########################################################################################
 FROM alpine:3.23
 
-RUN apk add --no-cache openjdk25-jre bash
+RUN apk add --no-cache openjdk25-jre bash fontconfig font-dejavu libxrender libxtst libxi libxext libx11 libxrandr
 RUN apk add --no-cache -t .build-deps ca-certificates
 
 COPY --from=builder /ghidra /ghidra
