@@ -35,6 +35,34 @@ blacktop/ghidra          9.0                 1.18GB
 
 > **NOTE:** tag `beta` is built from `master`
 
+The `alpine` tag is built on musl: its native binaries are compiled on Alpine, not taken from the glibc builds in the Ghidra release.
+
+## Building
+
+```bash
+$ make build          # Debian-based image (directory named in LATEST)
+$ make build-alpine   # Alpine-based image
+```
+
+The Ghidra release to download is set by three build arguments (`12/` and `alpine/` only).
+If you don't set them, the defaults in the Dockerfile are used.
+
+| Variable         | Meaning                                                   | Example                |
+| ---------------- | --------------------------------------------------------- | ---------------------- |
+| `GHIDRA_VERSION` | Ghidra version (the release tag `Ghidra_<version>_build`) | `12.2`                 |
+| `GHIDRA_DATE`    | Build date in the release zip name                        | `20261016`             |
+| `GHIDRA_SHA`     | SHA-256 of the release zip                                | `2c2cd776…`            |
+
+```bash
+$ make build GHIDRA_VERSION=12.3 GHIDRA_DATE=20270101 GHIDRA_SHA=<sha256>
+# or directly
+$ docker build --build-arg GHIDRA_VERSION=12.3 \
+               --build-arg GHIDRA_DATE=20270101 \
+               --build-arg GHIDRA_SHA=<sha256> 12
+```
+
+The date and SHA-256 are on the Ghidra [releases page](https://github.com/NationalSecurityAgency/ghidra/releases). The image tag still comes from the `LATEST` file, so a custom version is tagged like the default one.
+
 ## Getting Started
 
 ### Client
