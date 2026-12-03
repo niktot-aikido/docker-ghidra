@@ -36,6 +36,7 @@ blacktop/ghidra          9.0                 1.18GB
 > **NOTE:** tag `beta` is built from `master`
 
 The `alpine` tag is built on musl: its native binaries are compiled on Alpine, not taken from the glibc builds in the Ghidra release.
+The runtime image includes `libstdc++` and `libgcc`, which the natively built decompiler needs.
 
 ## Building
 
