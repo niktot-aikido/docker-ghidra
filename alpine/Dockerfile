@@ -1,22 +1,22 @@
-# Compile binaries for arm support:
-FROM gradle:jdk25 AS builder
+# Compile native binaries against musl (the runtime image is Alpine, so the glibc
+# binaries shipped in the Ghidra release zip / built on Debian will not run there)
+FROM gradle:jdk25-alpine AS builder
 
-RUN apt-get update && apt-get install -y curl git bison flex build-essential unzip
+RUN apk add --no-cache bash curl git bison flex build-base unzip
 
 ENV VERSION=12.2_PUBLIC
 ENV GHIDRA_SHA=2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67
 ENV GHIDRA_URL=https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip
 
-RUN apt-get update && apt-get install -y fontconfig libxrender1 libxtst6 libxi6 wget unzip python3-requests --no-install-recommends \
-    && wget --progress=bar:force -O /tmp/ghidra.zip ${GHIDRA_URL} \
-    && echo "$GHIDRA_SHA /tmp/ghidra.zip" | sha256sum -c - \
-    && unzip /tmp/ghidra.zip \
+RUN curl -fsSL -o /tmp/ghidra.zip ${GHIDRA_URL} \
+    && echo "$GHIDRA_SHA  /tmp/ghidra.zip" | sha256sum -c - \
+    && unzip -q /tmp/ghidra.zip \
     && mv ghidra_${VERSION} /ghidra \
     && chmod +x /ghidra/ghidraRun \
+    && echo "===> Remove prebuilt glibc natives so they are rebuilt for musl..." \
+    && find /ghidra -type d -path "*/os/linux_*" -prune -exec rm -rf {} + \
     && echo "===> Clean up unnecessary files..." \
-    && apt-get purge -y --auto-remove wget unzip \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives /tmp/* /var/tmp/* /ghidra/docs /ghidra/Extensions/Eclipse /ghidra/licenses
+    && rm -rf /tmp/* /var/tmp/* /ghidra/docs /ghidra/Extensions/Eclipse /ghidra/licenses
 
 WORKDIR /ghidra/support/gradle/
 
