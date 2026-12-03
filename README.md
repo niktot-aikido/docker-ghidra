@@ -67,10 +67,12 @@ The date and SHA-256 are on the Ghidra [releases page](https://github.com/Nation
 
 ### Client
 
-The client talks to your local X server through the X11 unix socket (Linux host).
+#### On Linux (Ubuntu)
+
+The client talks to your local X server through the X11 unix socket.
 
 1. Allow local containers to use your X server: `xhost +local:`
-2. Start up Ghidra
+2. Start up Ghidra (latest version, currently 12.2)
 
 ```bash
 $ docker run --init -it --rm \
@@ -82,8 +84,10 @@ $ docker run --init -it --rm \
              -v /tmp/.X11-unix:/tmp/.X11-unix \
              -v /path/to/samples:/samples \
              -v /path/to/projects:/root \
-             blacktop/ghidra
+             blacktop/ghidra:latest
 ```
+
+Use `blacktop/ghidra:12.2` to pin the version, or `blacktop/ghidra:alpine` for the Alpine image.
 
 3. When done, revoke access: `xhost -local:`
 
